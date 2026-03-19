@@ -4,16 +4,6 @@ import logging
 import sys
 import threading
 
-logger = logging.getLogger(__name__)
-
-
-def _log_approx_tokens(tool_name: str, payload: str) -> None:
-    # TODO: replace with a proper tokenizer (e.g. tiktoken) for accurate counts.
-    # This is a rough estimate: ~4 chars per token is a common heuristic for
-    # English prose/JSON, but actual token counts will vary.
-    approx = len(payload) // 4
-    logger.info("%s response: ~%d tokens (%d chars)", tool_name, approx, len(payload))
-
 from mcp.server.fastmcp import FastMCP
 
 from auth import (
@@ -24,6 +14,16 @@ from auth import (
 from audible_client import AudibleClient
 from storygraph_client import StorygraphClient
 from search_utils import pick_best_match
+
+logger = logging.getLogger(__name__)
+
+
+def _log_approx_tokens(tool_name: str, payload: str) -> None:
+    # TODO: replace with a proper tokenizer (e.g. tiktoken) for accurate counts.
+    # This is a rough estimate: ~4 chars per token is a common heuristic for
+    # English prose/JSON, but actual token counts will vary.
+    approx = len(payload) // 4
+    logger.info("%s response: ~%d tokens (%d chars)", tool_name, approx, len(payload))
 
 mcp = FastMCP("aud2sg")
 

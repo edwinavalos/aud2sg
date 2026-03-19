@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "aud2sg": {
+      "command": "/Users/yourname/repos/aud2sg/.venv/bin/python",
+      "args": ["/Users/yourname/repos/aud2sg/server.py"]
+    }
+  }
+}

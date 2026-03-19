@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.mcp.json          # has absolute local paths, each user creates their own
+# Audible auth — contains long-lived Amazon OAuth tokens; NEVER commit
+# Note: auth.json lives at ~/.audible/auth.json (outside the repo).
+# These rules prevent it from being committed if someone mistakenly
+# saves it inside the repo directory.
+auth.json
+*.auth.json
+*_import_plan.md   # generated locally, not tracked

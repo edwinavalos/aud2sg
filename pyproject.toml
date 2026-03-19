@@ -1,0 +1,22 @@
+[project]
+name = "aud2sg"
+version = "0.1.0"
+description = "MCP server: Audible library → StoryGraph sync tools"
+requires-python = ">=3.11"
+dependencies = [
+    "audible>=0.10.0",
+    "requests>=2.32.0",
+    "beautifulsoup4>=4.12.0",
+    "cloudscraper>=1.2.71",
+    "keyring>=25.0.0",
+    "mcp>=1.0.0",
+]
+
+[tool.setuptools]
+py-modules = ["server", "audible_client", "storygraph_client", "auth", "search_utils", "setup_audible_auth", "setup_storygraph_auth"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pytest-mock>=3.14", "ruff>=0.4"]
+
+[project.scripts]
+aud2sg = "server:main"

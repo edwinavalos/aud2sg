@@ -1,7 +1,7 @@
 """Tests for StorygraphClient — HTTP mocked via pytest-mock/unittest.mock."""
 import datetime
-import sys
 import os
+import sys
 from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
@@ -99,9 +99,11 @@ def test_search_returns_parsed_results():
 def test_mark_as_read_already_read_skips_post():
     client = _make_client()
     post_mock = MagicMock()
-    with patch.object(client, "_get", return_value=_make_response(BOOK_HTML_ALREADY_READ)):
-        with patch.object(client, "_post", post_mock):
-            result = client.mark_as_read("some-book-id-abc123")
+    with (
+        patch.object(client, "_get", return_value=_make_response(BOOK_HTML_ALREADY_READ)),
+        patch.object(client, "_post", post_mock),
+    ):
+        result = client.mark_as_read("some-book-id-abc123")
 
     assert result is True
     post_mock.assert_not_called()
@@ -119,9 +121,11 @@ def test_mark_as_read_sets_date_when_provided():
     post_response = _make_response("<html></html>", status_code=200)
 
     get_iter = iter(get_responses)
-    with patch.object(client, "_get", side_effect=lambda *a, **kw: next(get_iter)):
-        with patch.object(client, "_post", return_value=post_response) as post_mock:
-            result = client.mark_as_read("some-book-id-abc123", finish_date)
+    with (
+        patch.object(client, "_get", side_effect=lambda *a, **kw: next(get_iter)),
+        patch.object(client, "_post", return_value=post_response) as post_mock,
+    ):
+        result = client.mark_as_read("some-book-id-abc123", finish_date)
 
     assert result is True
     post_mock.assert_called_once()

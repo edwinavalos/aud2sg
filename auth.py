@@ -1,4 +1,5 @@
 import os
+
 import keyring
 
 _SERVICE_NAME = "aud2sg_storygraph"

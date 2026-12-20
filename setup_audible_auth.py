@@ -1,6 +1,7 @@
-import audible
 import getpass
 import os
+
+import audible
 
 os.makedirs(os.path.expanduser("~/.audible"), exist_ok=True)
 

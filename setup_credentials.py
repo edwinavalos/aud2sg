@@ -55,8 +55,9 @@ def setup_storygraph():
         return
 
     print("[storygraph] No credentials found. Starting StoryGraph login...")
-    import cloudscraper
     import re
+
+    import cloudscraper
     from bs4 import BeautifulSoup
 
     email = input("  StoryGraph email: ")

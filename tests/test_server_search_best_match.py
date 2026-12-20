@@ -1,11 +1,10 @@
 """Tests for search best_match filtering."""
-import sys
 import os
+import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 from search_utils import pick_best_match as _pick_best_match
-
 
 RESULTS = [
     {"book_id": "canonical-id", "title": "The Great Gatsby", "url": "https://..."},

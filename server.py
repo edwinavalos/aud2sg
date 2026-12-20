@@ -1,19 +1,26 @@
-import json
 import datetime
+import json
 import logging
 import sys
 import threading
 
+from audible.exceptions import AudibleError
+from cloudscraper.exceptions import CaptchaException, CloudflareException
+from keyring.errors import KeyringError
 from mcp.server.fastmcp import FastMCP
 
-from auth import (
-    get_storygraph_credentials,
-    get_storygraph_username, save_storygraph_username,
-    get_audible_auth_path,
-)
 from audible_client import AudibleClient
-from storygraph_client import StorygraphClient
+from auth import (
+    get_audible_auth_path,
+    get_storygraph_credentials,
+    get_storygraph_username,
+    save_storygraph_username,
+)
 from search_utils import pick_best_match
+from storygraph_client import StorygraphClient
+
+_AUDIBLE_ERRORS = (AudibleError, OSError, ValueError, KeyringError)
+_STORYGRAPH_ERRORS = (CloudflareException, CaptchaException, OSError, ValueError, RuntimeError, KeyringError)
 
 logger = logging.getLogger(__name__)
 
@@ -41,7 +48,7 @@ def _auto_init():
         client = AudibleClient(auth_path)
         with _client_lock:
             _audible = client
-    except Exception as e:
+    except _AUDIBLE_ERRORS as e:
         print(f"aud2sg: Audible auto-init failed: {e}", file=sys.stderr)
 
     try:
@@ -53,7 +60,7 @@ def _auto_init():
                 client.username = get_storygraph_username()
             with _client_lock:
                 _storygraph = client
-    except Exception as e:
+    except _STORYGRAPH_ERRORS as e:
         print(f"aud2sg: StoryGraph auto-init failed: {e}", file=sys.stderr)
 
 
@@ -84,7 +91,7 @@ def setup_storygraph() -> str:
         with _client_lock:
             _storygraph = client
         return f"Logged in as @{username}"
-    except Exception as e:
+    except _STORYGRAPH_ERRORS as e:
         return f"Error: {e}"
 
 
@@ -109,7 +116,7 @@ def setup_audible() -> str:
             f"Auth file not found at {auth_path}. "
             "Create it by running: python setup_audible_auth.py"
         )
-    except Exception as e:
+    except _AUDIBLE_ERRORS as e:
         return f"Error: {e}"
 
 
@@ -146,7 +153,7 @@ def get_audible_library(min_percent: int = 0, only_unfinished: bool = False) -> 
         result = json.dumps(books, indent=2)
         _log_approx_tokens("get_audible_library", result)
         return result
-    except Exception as e:
+    except _AUDIBLE_ERRORS as e:
         return f"Error: {e}"
 
 
@@ -166,7 +173,7 @@ def get_audible_book(asin: str) -> str:
         result = json.dumps(book, indent=2)
         _log_approx_tokens("get_audible_book", result)
         return result
-    except Exception as e:
+    except _AUDIBLE_ERRORS as e:
         return f"Error: {e}"
 
 
@@ -185,7 +192,7 @@ def get_storygraph_read_books() -> str:
         result = json.dumps(books, indent=2)
         _log_approx_tokens("get_storygraph_read_books", result)
         return result
-    except Exception as e:
+    except _STORYGRAPH_ERRORS as e:
         return f"Error: {e}"
 
 
@@ -210,7 +217,7 @@ def search_storygraph(query: str, best_match: bool = False) -> str:
         if best_match:
             results = pick_best_match(results, query)
         return json.dumps(results, indent=2)
-    except Exception as e:
+    except _STORYGRAPH_ERRORS as e:
         return f"Error: {e}"
 
 
@@ -235,7 +242,7 @@ def mark_storygraph_read(book_id: str, finish_date: str | None = None) -> str:
             parsed_date = datetime.date.fromisoformat(finish_date)
         result = storygraph.mark_as_read(book_id, parsed_date)
         return "Marked as read." if result else "Failed to mark as read."
-    except Exception as e:
+    except _STORYGRAPH_ERRORS as e:
         return f"Error: {e}"
 
 
@@ -249,7 +256,7 @@ def mark_storygraph_currently_reading(book_id: str) -> str:
     try:
         result = storygraph.mark_currently_reading(book_id)
         return "Marked as currently reading." if result else "Failed to mark as currently reading."
-    except Exception as e:
+    except _STORYGRAPH_ERRORS as e:
         return f"Error: {e}"
 
 
@@ -263,7 +270,7 @@ def get_storygraph_book(book_id: str) -> str:
     try:
         book = storygraph.get_book(book_id)
         return json.dumps(book, indent=2)
-    except Exception as e:
+    except _STORYGRAPH_ERRORS as e:
         return f"Error: {e}"
 
 

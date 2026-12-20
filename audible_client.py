@@ -3,6 +3,7 @@ import os
 import re
 
 import audible
+from audible.exceptions import AudibleError
 
 _ASIN_RE = re.compile(r'^[A-Z0-9]{10}$')
 
@@ -112,7 +113,7 @@ class AudibleClient:
                 for item in items:
                     try:
                         books.append(_normalize_book_summary(item))
-                    except Exception as exc:
+                    except (ValueError, KeyError, TypeError, AttributeError) as exc:
                         asin = item.get("asin", "<unknown>")
                         logger.error("Failed to parse library item %s: %s", asin, exc)
 
@@ -141,6 +142,6 @@ class AudibleClient:
                 )
                 item = response.get("item") or response
                 return _normalize_book(item)
-            except Exception as exc:
+            except (AudibleError, OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
                 logger.error("Failed to fetch book %s: %s", asin, exc)
                 return None

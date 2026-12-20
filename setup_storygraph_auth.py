@@ -9,8 +9,8 @@ Manager, or a Linux Secret Service backend). The password is never written to
 disk in plaintext and does not need to pass through Claude.
 """
 import getpass
-import sys
 import os
+import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 
